@@ -69,15 +69,95 @@
 
 - 気づき・疑問：
 
+いつも利用するようなChatGPTのようなサービスを、今まではターミナルからAPIをよんで出力させていたが、構成を理解すれば簡単にアプリケーションとしてデプロイできると感じた。
+
 ## 宿題
 
 <!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
 
-- どこまで進んだか：基礎 / 実装 / 発展1 / 発展2
-- やったこと：
+- どこまで進んだか：基礎
+- やったこと：出力の内容からまとめて記録した
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
+
+時刻：2026-12-06T12:59:08.961000+00:00
+
+利用したモデル：us.amazon.nova-lite-v1:0
+
+トークン数："inputTokens": 527, "outputTokens": 512, "totalTokens": 1039
+
+実行時間：Duration: 2838.22 ms      Billed Duration: 2839 ms
+
+公開範囲：allowed_emailsに入っているユーザーのみ、ログインしないとAPIを呼んでも値が返らない
+
+構成：
+- CDN
+data.aws_cloudfront_cache_policy.caching_optimized
+data.aws_cloudfront_response_headers_policy.security_headers
+aws_cloudfront_distribution.website
+aws_cloudfront_origin_access_control.website
+- ストレージ
+aws_s3_bucket.website
+aws_s3_bucket_cors_configuration.website
+aws_s3_bucket_policy.website
+aws_s3_bucket_public_access_block.website
+aws_s3_object.config_js
+aws_s3_object.frontend["assets/index-CcxwEGk7.css"]
+aws_s3_object.frontend["assets/index-Y9S7VBKr.js"]
+aws_s3_object.index_html
+- 認証基盤
+aws_cognito_user.allowed[0]
+aws_cognito_user_pool.chatbot
+aws_cognito_user_pool_client.chatbot
+- トークン検証
+aws_api_gateway_authorizer.cognito
+aws_api_gateway_deployment.chatbot
+aws_api_gateway_gateway_response.cors["DEFAULT_4XX"]
+aws_api_gateway_gateway_response.cors["DEFAULT_5XX"]
+aws_api_gateway_integration.chat_post
+aws_api_gateway_integration.options["chat"]
+aws_api_gateway_integration.options["root"]
+aws_api_gateway_integration_response.options["chat"]
+aws_api_gateway_integration_response.options["root"]
+aws_api_gateway_method.chat_post
+aws_api_gateway_method.options["chat"]
+aws_api_gateway_method.options["root"]
+aws_api_gateway_method_response.options["chat"]
+aws_api_gateway_method_response.options["root"]
+aws_api_gateway_resource.chat
+aws_api_gateway_rest_api.chatbot
+aws_api_gateway_stage.prod
+- アプリの実行
+data.archive_file.chat_lambda
+data.aws_iam_policy_document.chat_lambda_bedrock
+data.aws_iam_policy_document.lambda_assume_role
+aws_iam_role.chat_lambda
+aws_iam_role_policy.chat_lambda_bedrock
+aws_iam_role_policy_attachment.chat_lambda_basic
+aws_lambda_function.chat
+aws_lambda_permission.api_gateway
+- ログ
+aws_cloudwatch_log_group.chat_lambda
+
+月額換算：
+利用者100人
+
+一日20回
+
+15日
+
+100*20*15=30000回
+
+(30000*527tokens/1000000) * 0.30USD + (30000*512tokens/1000000) * 2.50USD = 43.143USD
+
 - AI ツールを使った箇所と、自分で確かめた範囲：
+
+全て自分で確かめた
+
 - 気づき・疑問：
+
+トークン検証に大量のstateがある。
+
+逆に一番多そうなアプリの実行は少ない。
 
 ### 実装 の記録
 
